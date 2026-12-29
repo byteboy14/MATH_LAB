@@ -1,7 +1,8 @@
 # Règle — worktree et branche de chantier
 
-Version : v1 — 2026-12-29
+Version : v2 — 2026-12-29
 Source : `AGENTS.md`, `agents/rules/plan.md`
+Révision du 2026-12-29 : le message descriptif du merge commit est conditionné à la suppression du worktree après la fusion.
 
 ## Principe
 
@@ -35,8 +36,12 @@ Source : `AGENTS.md`, `agents/rules/plan.md`
 - Fin de chantier : merge `--no-ff` dans `main`, puis suppression du worktree et de la branche.
 - Le merge n'est exécuté qu'après autorisation écrite de l'utilisateur, avec la commande exacte proposée en fin de réponse.
 - Toute fusion n'est jamais exécutée dans la même réponse que sa proposition : une pause sépare toujours la commande proposée de son exécution, et chaque fusion exige un accord écrit distinct.
-- Lorsqu'une fusion est accompagnée ou suivie d'une suppression — worktree, branche —, elle est produite par `git merge --no-ff <branche>`, sans `-m` ni `-F`, et le merge commit porte exactement `Merge branch '<branche>'`.
-- Une fusion sans suppression peut porter un corps résumant le travail de la branche.
+- Toute fusion est produite par `git merge --no-ff <branche>`.
+- Si le worktree est supprimé après la fusion, le merge commit porte un message approprié au travail fusionné :
+  - sujet : `Merge branch '<branche>'` ;
+  - corps : résumé du travail de la branche, lignes de 72 caractères maximum.
+- Si le worktree n'est pas supprimé, le merge commit garde le message par défaut de Git.
+- La suppression de la branche seule ne déclenche pas la condition du message descriptif.
 - Un merge exécuté sans autorisation se défait, jamais par un `revert` : `git reset --hard` sur `main` ramène son pointeur au commit antérieur, puis la branche de chantier est recréée à son dernier commit pour que rien ne soit perdu.
 - Toute suppression — worktree, branche, fichier — exige une ligne explicite du plan d'exécution portant le marqueur orange `🟠`.
 
